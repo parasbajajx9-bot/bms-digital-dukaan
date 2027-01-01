@@ -1,2 +1,2 @@
 export * from "./generated/api.js";
-export * from "./generated/types/index.js";
+export type * from "./generated/types/index.js";
