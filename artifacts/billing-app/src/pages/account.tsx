@@ -52,7 +52,7 @@ export default function AccountDataPage() {
           <div>
             <h2 className="font-bold text-emerald-950">{isGuestSessionActive() ? "Guest workspace — device only" : "Cloud copy is connected"}</h2>
             <p className="mt-1 text-sm leading-6 text-emerald-900/80">
-              Changes sync to this owner's account. Download a backup before moving to a different account or replacing cloud data.
+              {isGuestSessionActive() ? "Guest changes stay in this browser and are not uploaded. Download a backup before clearing browser data." : "Changes sync to your signed-in cloud account. Download a backup before moving to a different account or replacing cloud data."}
             </p>
           </div>
         </div>
