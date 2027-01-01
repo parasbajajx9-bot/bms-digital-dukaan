@@ -109,6 +109,28 @@ const DEFAULT_SETTINGS: ShopSettings = {
 // v3: Clean slate — no seed data, shop starts fresh with onboarding wizard
 const STORAGE_VERSION = "v3";
 export const SHOP_DATA_CHANGED_EVENT = "bms-shop-data-changed";
+export const SESSION_MODE_CHANGED_EVENT = "bms-session-mode-changed";
+const SESSION_MODE_KEY = "bms-session-mode";
+
+export function isGuestSessionActive(): boolean {
+  return localStorage.getItem(SESSION_MODE_KEY) === "guest";
+}
+
+function storageKey(key: string): string {
+  return isGuestSessionActive() ? `bms_guest_${key}` : key;
+}
+
+export function startGuestSession(): void {
+  localStorage.setItem(SESSION_MODE_KEY, "guest");
+  initializeStorage();
+  window.dispatchEvent(new Event(SESSION_MODE_CHANGED_EVENT));
+}
+
+export function endGuestSession(): void {
+  localStorage.removeItem(SESSION_MODE_KEY);
+  initializeStorage();
+  window.dispatchEvent(new Event(SESSION_MODE_CHANGED_EVENT));
+}
 
 const STORAGE_KEYS = [
   'billing_shopSettings',
@@ -126,25 +148,25 @@ function notifyShopDataChanged() {
 }
 
 function initializeStorage() {
-  const currentVersion = localStorage.getItem('billing_version');
+  const currentVersion = localStorage.getItem(storageKey('billing_version');
   if (currentVersion !== STORAGE_VERSION) {
-    STORAGE_KEYS.forEach(k => localStorage.removeItem(k));
+    STORAGE_KEYS.forEach(k => localStorage.removeItem(storageKey(k)));
     localStorage.setItem('billing_version', STORAGE_VERSION);
   }
 
-  if (!localStorage.getItem('billing_shopSettings')) {
+  if (!localStorage.getItem(storageKey('billing_shopSettings')) {
     localStorage.setItem('billing_shopSettings', JSON.stringify(DEFAULT_SETTINGS));
   }
-  if (!localStorage.getItem('billing_inventory')) {
+  if (!localStorage.getItem(storageKey('billing_inventory')) {
     localStorage.setItem('billing_inventory', JSON.stringify([]));
   }
-  if (!localStorage.getItem('billing_customers')) {
+  if (!localStorage.getItem(storageKey('billing_customers')) {
     localStorage.setItem('billing_customers', JSON.stringify([]));
   }
-  if (!localStorage.getItem('billing_bills')) {
+  if (!localStorage.getItem(storageKey('billing_bills')) {
     localStorage.setItem('billing_bills', JSON.stringify([]));
   }
-  if (!localStorage.getItem('billing_transactions')) {
+  if (!localStorage.getItem(storageKey('billing_transactions')) {
     localStorage.setItem('billing_transactions', JSON.stringify([]));
   }
 }
@@ -165,7 +187,7 @@ export function currencySymbol(currency: 'INR' | 'USD' = 'INR'): string {
 
 export const storage = {
   getSettings: (): ShopSettings => {
-    const stored = JSON.parse(localStorage.getItem('billing_shopSettings') || '{}');
+    const stored = JSON.parse(localStorage.getItem(storageKey('billing_shopSettings') || '{}');
     return { ...DEFAULT_SETTINGS, ...stored };
   },
   saveSettings: (settings: ShopSettings) => {
@@ -173,7 +195,7 @@ export const storage = {
     notifyShopDataChanged();
   },
 
-  getInventory: (): InventoryItem[] => JSON.parse(localStorage.getItem('billing_inventory') || '[]'),
+  getInventory: (): InventoryItem[] => JSON.parse(localStorage.getItem(storageKey('billing_inventory') || '[]'),
   saveInventory: (items: InventoryItem[]) => {
     localStorage.setItem('billing_inventory', JSON.stringify(items));
     notifyShopDataChanged();
@@ -204,7 +226,7 @@ export const storage = {
     }
   },
 
-  getCustomers: (): Customer[] => JSON.parse(localStorage.getItem('billing_customers') || '[]'),
+  getCustomers: (): Customer[] => JSON.parse(localStorage.getItem(storageKey('billing_customers') || '[]'),
   saveCustomers: (customers: Customer[]) => {
     localStorage.setItem('billing_customers', JSON.stringify(customers));
     notifyShopDataChanged();
@@ -224,7 +246,7 @@ export const storage = {
     storage.saveTransactions(txns);
   },
 
-  getTransactions: (): Transaction[] => JSON.parse(localStorage.getItem('billing_transactions') || '[]'),
+  getTransactions: (): Transaction[] => JSON.parse(localStorage.getItem(storageKey('billing_transactions') || '[]'),
   saveTransactions: (txns: Transaction[]) => {
     localStorage.setItem('billing_transactions', JSON.stringify(txns));
     notifyShopDataChanged();
@@ -237,7 +259,7 @@ export const storage = {
     return newTxn;
   },
 
-  getBills: (): Bill[] => JSON.parse(localStorage.getItem('billing_bills') || '[]'),
+  getBills: (): Bill[] => JSON.parse(localStorage.getItem(storageKey('billing_bills') || '[]'),
   saveBills: (bills: Bill[]) => {
     localStorage.setItem('billing_bills', JSON.stringify(bills));
     notifyShopDataChanged();
@@ -274,7 +296,7 @@ export const storage = {
   },
 
   getNextInvoiceNumber: (): string => {
-    const counter = parseInt(localStorage.getItem('billing_invoice_counter') || '100', 10);
+    const counter = parseInt(localStorage.getItem(storageKey('billing_invoice_counter') || '100', 10);
     const next = counter + 1;
     localStorage.setItem('billing_invoice_counter', String(next));
     notifyShopDataChanged();
@@ -282,7 +304,7 @@ export const storage = {
   },
 
   peekNextInvoiceNumber: (): string => {
-    const counter = parseInt(localStorage.getItem('billing_invoice_counter') || '100', 10);
+    const counter = parseInt(localStorage.getItem(storageKey('billing_invoice_counter') || '100', 10);
     return `INV-${String(counter + 1).padStart(4, '0')}`;
   },
 
@@ -292,7 +314,7 @@ export const storage = {
     customers: storage.getCustomers(),
     transactions: storage.getTransactions(),
     bills: storage.getBills(),
-    invoiceCounter: parseInt(localStorage.getItem('billing_invoice_counter') || '100', 10),
+    invoiceCounter: parseInt(localStorage.getItem(storageKey('billing_invoice_counter') || '100', 10),
   }),
 
   restoreSnapshot: (snapshot: ShopDataSnapshot, notify = true) => {
