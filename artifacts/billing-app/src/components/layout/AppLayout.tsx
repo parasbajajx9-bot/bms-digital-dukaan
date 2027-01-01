@@ -12,9 +12,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useShopSettings } from "@/lib/useShopSettings";
 import { storage } from "@/lib/storage";
+import { endGuestSession, isGuestSessionActive } from "@/lib/guest-session";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { signOut } = useClerk();
   const { settings, saveSettings } = useShopSettings();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -43,6 +44,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   };
 
   const handleSignOut = async () => {
+    if (isGuestSessionActive()) {
+      endGuestSession();
+      setLocation("/");
+      return;
+    }
     storage.clearAll();
     await signOut({ redirectUrl: import.meta.env.BASE_URL || "/" });
   };
