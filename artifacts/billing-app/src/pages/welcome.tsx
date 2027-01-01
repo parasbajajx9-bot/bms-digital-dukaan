@@ -1,4 +1,5 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { startGuestSession } from "@/lib/guest-session";
 import { ArrowRight, BarChart3, FileText, PackageSearch, ShieldCheck, Store } from "lucide-react";
 import { useAuth } from "@clerk/react";
 
@@ -10,6 +11,12 @@ const highlights = [
 
 export default function WelcomePage() {
   const { isSignedIn } = useAuth();
+  const [, setLocation] = useLocation();
+
+  const handleGuestContinue = () => {
+    startGuestSession();
+    setLocation("/billing");
+  };
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#f7fafc] text-slate-900">
@@ -51,13 +58,13 @@ export default function WelcomePage() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-teal-800 shadow-sm">
               <ShieldCheck size={14} />
-              Your shop data belongs to your sign-in
+              Choose how you want to use BMS
             </div>
             <h1 className="mt-6 max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
               Run your shop with less paperwork.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 md:text-lg">
-              Billing, stock, customer credit, invoices, and GST tools in one simple workspace. Sign in to keep your shop data backed up and available across devices.
+              Billing, stock, customer credit, invoices, and GST tools in one simple workspace. Sign in for cloud backup, or continue as a guest to use this browser only.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               {isSignedIn ? (
@@ -78,10 +85,17 @@ export default function WelcomePage() {
                       I already have an account
                     </span>
                   </Link>
+                  <button
+                    type="button"
+                    onClick={handleGuestContinue}
+                    className="inline-flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-bold text-teal-800 hover:bg-teal-100"
+                  >
+                    Continue as Guest <ArrowRight size={16} />
+                  </button>
                 </>
               )}
             </div>
-            <p className="mt-4 text-xs text-slate-500">Use your own account. Each owner's shop records are kept separate.</p>
+            <p className="mt-4 text-xs text-slate-500">Guest data stays on this device. Sign in to enable secure cloud backup.</p>
           </div>
 
           <div className="relative mx-auto w-full max-w-md">
