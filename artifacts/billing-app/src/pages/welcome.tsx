@@ -1,6 +1,7 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { ArrowRight, BarChart3, FileText, PackageSearch, ShieldCheck, Store } from "lucide-react";
 import { useAuth } from "@clerk/react";
+import { startGuestSession } from "@/lib/storage";
 
 const highlights = [
   { icon: FileText, title: "Fast billing", detail: "Create bills and GST-ready receipts." },
@@ -10,6 +11,11 @@ const highlights = [
 
 export default function WelcomePage() {
   const { isSignedIn } = useAuth();
+  const [, setLocation] = useLocation();
+  const enterGuestMode = () => {
+    startGuestSession();
+    setLocation("/billing");
+  };
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#f7fafc] text-slate-900">
@@ -78,10 +84,14 @@ export default function WelcomePage() {
                       I already have an account
                     </span>
                   </Link>
+                  <button type="button" onClick={enterGuestMode}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-teal-200 bg-white px-5 py-3 text-sm font-semibold text-teal-800 hover:bg-teal-50">
+                    Continue as Guest
+                  </button>
                 </>
               )}
             </div>
-            <p className="mt-4 text-xs text-slate-500">Use your own account. Each owner's shop records are kept separate.</p>
+            <p className="mt-4 text-xs text-slate-500">Guest mode stores records only in this browser. Sign in to enable cloud backup and sync.</p>
           </div>
 
           <div className="relative mx-auto w-full max-w-md">
