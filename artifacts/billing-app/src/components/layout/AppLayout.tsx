@@ -79,6 +79,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 BMS
               </h1>
               <p className="text-[10px] text-slate-500 truncate max-w-[140px]">Business Management System</p>
+              {isGuestSessionActive() && <span className="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-800">Guest workspace</span>}
             </div>
             <button
               onClick={() => setSidebarCollapsed(true)}
@@ -178,7 +179,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => void handleSignOut()}
-            title={sidebarCollapsed ? "Sign out" : undefined}
+            title={sidebarCollapsed ? (isGuestSessionActive() ? "Exit Guest Mode" : "Sign out") : undefined}
             className={`flex items-center gap-3 py-2.5 rounded-lg w-full text-slate-500 hover:bg-slate-100/80 hover:text-slate-700 transition-all duration-150
               ${sidebarCollapsed ? "md:justify-center md:px-0 px-3" : "px-3"}`}
           >
