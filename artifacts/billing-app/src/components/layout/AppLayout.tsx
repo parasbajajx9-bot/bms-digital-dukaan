@@ -12,10 +12,9 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useShopSettings } from "@/lib/useShopSettings";
 import { storage } from "@/lib/storage";
-import { endGuestSession, isGuestSessionActive } from "@/lib/guest-session";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const [location, setLocation] = useLocation();
+  const [location] = useLocation();
   const { signOut } = useClerk();
   const { settings, saveSettings } = useShopSettings();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -44,11 +43,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   };
 
   const handleSignOut = async () => {
-    if (isGuestSessionActive()) {
-      endGuestSession();
-      setLocation("/");
-      return;
-    }
     storage.clearAll();
     await signOut({ redirectUrl: import.meta.env.BASE_URL || "/" });
   };
@@ -79,7 +73,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 BMS
               </h1>
               <p className="text-[10px] text-slate-500 truncate max-w-[140px]">Business Management System</p>
-              {isGuestSessionActive() && <span className="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-800">Guest workspace</span>}
             </div>
             <button
               onClick={() => setSidebarCollapsed(true)}
@@ -179,7 +172,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => void handleSignOut()}
-            title={sidebarCollapsed ? (isGuestSessionActive() ? "Exit Guest Mode" : "Sign out") : undefined}
+            title={sidebarCollapsed ? "Sign out" : undefined}
             className={`flex items-center gap-3 py-2.5 rounded-lg w-full text-slate-500 hover:bg-slate-100/80 hover:text-slate-700 transition-all duration-150
               ${sidebarCollapsed ? "md:justify-center md:px-0 px-3" : "px-3"}`}
           >
