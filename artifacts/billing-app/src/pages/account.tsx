@@ -18,7 +18,7 @@ export default function AccountDataPage() {
     try {
       const parsed = parseShopBackup(JSON.parse(await file.text()));
       const confirmed = window.confirm(
-        "Replace this account's cloud shop data with the selected backup? Download a backup first if you want to keep the current cloud copy.",
+        guestMode ? "Replace this guest browser data with the selected backup? Download a backup first if you want to keep the current copy." : "Replace your cloud shop data with the selected backup? Download a backup first if you want to keep the current cloud copy.",
       );
       if (!confirmed) return;
       if (!guestMode) await saveCloudShopData(parsed);
@@ -50,7 +50,7 @@ export default function AccountDataPage() {
           <div>
             <h2 className="font-bold text-emerald-950">{guestMode ? "Guest mode — device storage only" : "Cloud copy is connected"}</h2>
             <p className="mt-1 text-sm leading-6 text-emerald-900/80">
-              Changes sync to this owner's account. Download a backup before moving to a different account or replacing cloud data.
+              {guestMode ? "Changes stay in this browser. Download a backup before clearing browser data or switching devices." : "Changes sync to your cloud account. Download a backup before moving to a different account or replacing cloud data."}
             </p>
           </div>
         </div>
