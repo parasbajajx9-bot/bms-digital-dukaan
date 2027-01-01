@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useShopSettings } from "@/lib/useShopSettings";
+import { storage } from "@/lib/storage";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -39,6 +40,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const handleSave = () => {
     saveSettings(form);
     setSettingsOpen(false);
+  };
+
+  const handleSignOut = async () => {
+    storage.clearAll();
+    await signOut({ redirectUrl: import.meta.env.BASE_URL || "/" });
   };
 
   return (
@@ -165,7 +171,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </button>
           <button
             type="button"
-            onClick={() => void signOut({ redirectUrl: import.meta.env.BASE_URL || "/" })}
+            onClick={() => void handleSignOut()}
             title={sidebarCollapsed ? "Sign out" : undefined}
             className={`flex items-center gap-3 py-2.5 rounded-lg w-full text-slate-500 hover:bg-slate-100/80 hover:text-slate-700 transition-all duration-150
               ${sidebarCollapsed ? "md:justify-center md:px-0 px-3" : "px-3"}`}

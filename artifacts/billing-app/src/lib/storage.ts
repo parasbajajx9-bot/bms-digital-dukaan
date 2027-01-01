@@ -110,6 +110,15 @@ const DEFAULT_SETTINGS: ShopSettings = {
 const STORAGE_VERSION = "v3";
 export const SHOP_DATA_CHANGED_EVENT = "bms-shop-data-changed";
 
+const STORAGE_KEYS = [
+  'billing_shopSettings',
+  'billing_inventory',
+  'billing_customers',
+  'billing_transactions',
+  'billing_bills',
+  'billing_invoice_counter',
+] as const;
+
 function notifyShopDataChanged() {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event(SHOP_DATA_CHANGED_EVENT));
@@ -119,8 +128,7 @@ function notifyShopDataChanged() {
 function initializeStorage() {
   const currentVersion = localStorage.getItem('billing_version');
   if (currentVersion !== STORAGE_VERSION) {
-    ['billing_shopSettings', 'billing_inventory', 'billing_customers',
-     'billing_transactions', 'billing_bills', 'billing_invoice_counter'].forEach(k => localStorage.removeItem(k));
+    STORAGE_KEYS.forEach(k => localStorage.removeItem(k));
     localStorage.setItem('billing_version', STORAGE_VERSION);
   }
 
@@ -300,6 +308,21 @@ export const storage = {
       window.dispatchEvent(new Event("shop-settings-updated"));
       window.dispatchEvent(new Event("inventory-updated"));
     }
+  },
+
+  /** Wipe all shop data from this browser (call on logout). */
+  clearAll: () => {
+    STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
+    localStorage.setItem('billing_version', STORAGE_VERSION);
+    localStorage.setItem('billing_shopSettings', JSON.stringify(DEFAULT_SETTINGS));
+    localStorage.setItem('billing_inventory', JSON.stringify([]));
+    localStorage.setItem('billing_customers', JSON.stringify([]));
+    localStorage.setItem('billing_transactions', JSON.stringify([]));
+    localStorage.setItem('billing_bills', JSON.stringify([]));
+    localStorage.setItem('billing_invoice_counter', '100');
+    notifyShopDataChanged();
+    window.dispatchEvent(new Event("shop-settings-updated"));
+    window.dispatchEvent(new Event("inventory-updated"));
   },
 };
 
