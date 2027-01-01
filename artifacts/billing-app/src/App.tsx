@@ -23,7 +23,6 @@ import { OnboardingWizard } from "@/components/OnboardingWizard";
 import { CloudDataBoundary } from "@/components/CloudDataBoundary";
 import NotFound from "@/pages/not-found";
 import { SHOP_DATA_CHANGED_EVENT, storage } from "@/lib/storage";
-import { isGuestSessionActive, prepareForOwnerAuth } from "@/lib/guest-session";
 
 import BillingPage from "@/pages/billing";
 import KhataPage from "@/pages/khata";
@@ -103,7 +102,6 @@ const clerkAppearance = {
 };
 
 function SignInPage() {
-  useEffect(() => { prepareForOwnerAuth(); }, []);
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-8">
       <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
@@ -112,7 +110,6 @@ function SignInPage() {
 }
 
 function SignUpPage() {
-  useEffect(() => { prepareForOwnerAuth(); }, []);
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-8">
       <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
@@ -143,7 +140,6 @@ function ClerkQueryClientCacheInvalidator() {
 }
 
 function HomeRedirect() {
-  if (isGuestSessionActive()) return <Redirect to="/billing" />;
   return (
     <>
       <Show when="signed-in">
@@ -191,7 +187,6 @@ function WorkspaceRouter() {
 }
 
 function ProtectedApp() {
-  if (isGuestSessionActive()) return <WorkspaceRouter />;
   return (
     <>
       <Show when="signed-out">
