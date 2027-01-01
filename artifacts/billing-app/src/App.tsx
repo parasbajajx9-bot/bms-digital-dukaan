@@ -22,7 +22,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { OnboardingWizard } from "@/components/OnboardingWizard";
 import { CloudDataBoundary } from "@/components/CloudDataBoundary";
 import NotFound from "@/pages/not-found";
-import { SHOP_DATA_CHANGED_EVENT, storage } from "@/lib/storage";
+import { SHOP_DATA_CHANGED_EVENT, SESSION_MODE_CHANGED_EVENT, endGuestSession, isGuestSessionActive, storage } from "@/lib/storage";
 
 import BillingPage from "@/pages/billing";
 import KhataPage from "@/pages/khata";
@@ -102,6 +102,7 @@ const clerkAppearance = {
 };
 
 function SignInPage() {
+  useEffect(() => { endGuestSession(); }, []);
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-8">
       <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
@@ -140,6 +141,13 @@ function ClerkQueryClientCacheInvalidator() {
 }
 
 function HomeRedirect() {
+  const [guest, setGuest] = useState(isGuestSessionActive);
+  useEffect(() => {
+    const update = () => setGuest(isGuestSessionActive());
+    window.addEventListener(SESSION_MODE_CHANGED_EVENT, update);
+    return () => window.removeEventListener(SESSION_MODE_CHANGED_EVENT, update);
+  }, []);
+  if (guest) return <Redirect to="/billing" />;
   return (
     <>
       <Show when="signed-in">
@@ -187,6 +195,13 @@ function WorkspaceRouter() {
 }
 
 function ProtectedApp() {
+  const [guest, setGuest] = useState(isGuestSessionActive);
+  useEffect(() => {
+    const update = () => setGuest(isGuestSessionActive());
+    window.addEventListener(SESSION_MODE_CHANGED_EVENT, update);
+    return () => window.removeEventListener(SESSION_MODE_CHANGED_EVENT, update);
+  }, []);
+  if (guest) return <WorkspaceRouter />;
   return (
     <>
       <Show when="signed-out">
