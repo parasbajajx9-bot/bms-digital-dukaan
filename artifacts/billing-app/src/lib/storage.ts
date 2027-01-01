@@ -334,7 +334,7 @@ export const storage = {
 
   /** Wipe all shop data from this browser (call on logout). */
   clearAll: () => {
-    STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
+    STORAGE_KEYS.forEach((k) => localStorage.removeItem(storageKey(k)));
     localStorage.setItem('billing_version', STORAGE_VERSION);
     localStorage.setItem('billing_shopSettings', JSON.stringify(DEFAULT_SETTINGS));
     localStorage.setItem('billing_inventory', JSON.stringify([]));
