@@ -3,7 +3,6 @@ import { Cloud, Download, FileUp, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { downloadShopBackup, parseShopBackup, saveCloudShopData } from "@/lib/cloud-storage";
 import { storage } from "@/lib/storage";
-import { isGuestSessionActive } from "@/lib/guest-session";
 
 export default function AccountDataPage() {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -21,9 +20,7 @@ export default function AccountDataPage() {
         "Replace this account's cloud shop data with the selected backup? Download a backup first if you want to keep the current cloud copy.",
       );
       if (!confirmed) return;
-      if (!isGuestSessionActive()) {
-        await saveCloudShopData(parsed);
-      }
+      await saveCloudShopData(parsed);
       storage.restoreSnapshot(parsed);
       window.dispatchEvent(new Event("shop-settings-updated"));
       window.dispatchEvent(new Event("inventory-updated"));
@@ -43,16 +40,16 @@ export default function AccountDataPage() {
           <Cloud size={22} className="text-primary" />
           <h1 className="text-xl font-extrabold text-slate-800">Data &amp; backups</h1>
         </div>
-        <p className="mt-1 text-sm text-slate-500">{isGuestSessionActive() ? "Guest records stay in this browser. Download a backup to keep a separate copy." : "Your records are saved to your signed-in cloud account and cached in this browser."}</p>
+        <p className="mt-1 text-sm text-slate-500">Your records are saved to your signed-in cloud account and cached in this browser.</p>
       </header>
 
       <section className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 shrink-0 text-emerald-700" size={19} />
           <div>
-            <h2 className="font-bold text-emerald-950">{isGuestSessionActive() ? "Guest workspace — device only" : "Cloud copy is connected"}</h2>
+            <h2 className="font-bold text-emerald-950">Cloud copy is connected</h2>
             <p className="mt-1 text-sm leading-6 text-emerald-900/80">
-              {isGuestSessionActive() ? "Guest changes stay in this browser and are not uploaded. Download a backup before clearing browser data." : "Changes sync to your signed-in cloud account. Download a backup before moving to a different account or replacing cloud data."}
+              Changes sync to this owner's account. Download a backup before moving to a different account or replacing cloud data.
             </p>
           </div>
         </div>
@@ -84,7 +81,7 @@ export default function AccountDataPage() {
           </div>
           <h2 className="mt-4 font-bold text-slate-800">Restore from a backup</h2>
           <p className="mt-1 min-h-12 text-sm leading-5 text-slate-500">
-            Use this to restore a previous BMS backup into the current workspace.
+            Use this to move an existing browser backup into your new published account.
           </p>
           <input
             ref={fileInput}
