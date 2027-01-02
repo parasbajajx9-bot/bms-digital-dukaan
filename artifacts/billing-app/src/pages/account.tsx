@@ -3,6 +3,7 @@ import { Cloud, Download, FileUp, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { downloadShopBackup, parseShopBackup, saveCloudShopData } from "@/lib/cloud-storage";
 import { storage } from "@/lib/storage";
+import { isGuest } from "@/lib/guest";
 
 export default function AccountDataPage() {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -17,10 +18,12 @@ export default function AccountDataPage() {
     try {
       const parsed = parseShopBackup(JSON.parse(await file.text()));
       const confirmed = window.confirm(
-        "Replace this account's cloud shop data with the selected backup? Download a backup first if you want to keep the current cloud copy.",
+        isGuest()
+          ? "Replace the guest data in this browser with the selected backup?"
+          : "Replace this account's cloud shop data with the selected backup? Download a backup first if you want to keep the current cloud copy.",
       );
       if (!confirmed) return;
-      await saveCloudShopData(parsed);
+      if (!isGuest()) await saveCloudShopData(parsed);
       storage.restoreSnapshot(parsed);
       window.dispatchEvent(new Event("shop-settings-updated"));
       window.dispatchEvent(new Event("inventory-updated"));
@@ -40,9 +43,12 @@ export default function AccountDataPage() {
           <Cloud size={22} className="text-primary" />
           <h1 className="text-xl font-extrabold text-slate-800">Data &amp; backups</h1>
         </div>
-        <p className="mt-1 text-sm text-slate-500">Your records are saved to your signed-in cloud account and cached in this browser.</p>
+        <p className="mt-1 text-sm text-slate-500">{isGuest()
+            ? "Guest records are saved only in this browser."
+            : "Your records are saved to your signed-in cloud account and cached in this browser."}</p>
       </header>
 
+      {!isGuest() && (
       <section className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 shrink-0 text-emerald-700" size={19} />
@@ -54,6 +60,7 @@ export default function AccountDataPage() {
           </div>
         </div>
       </section>
+      )}
 
       <section className="grid gap-4 md:grid-cols-2">
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
