@@ -116,6 +116,15 @@ export default function HelpPage() {
         </div>
       </div>
 
+      {/* Work-in-progress notice */}
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        This website is still being built. If you find an error or any issue, please email{" "}
+        <a className="font-semibold underline break-all" href={`mailto:${SUPPORT_EMAIL}`}>
+          {SUPPORT_EMAIL}
+        </a>
+        .
+      </div>
+
       {/* Feature cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {c.features.map((feat) => {
