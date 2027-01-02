@@ -4,6 +4,7 @@ import {
   Show,
   SignIn,
   SignUp,
+  useAuth,
   useClerk,
 } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
@@ -21,6 +22,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { OnboardingWizard } from "@/components/OnboardingWizard";
 import { CloudDataBoundary } from "@/components/CloudDataBoundary";
+import { endGuest, isGuest, startGuest } from "@/lib/guest";
+import { hasShopData } from "@/lib/storage";
 import NotFound from "@/pages/not-found";
 import { SHOP_DATA_CHANGED_EVENT, storage } from "@/lib/storage";
 
@@ -186,19 +189,53 @@ function WorkspaceRouter() {
   );
 }
 
-function ProtectedApp() {
+function StartGuest() {
+  const [, setLocation] = useLocation();
+  const { isLoaded, isSignedIn } = useAuth();
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!isSignedIn && !isGuest()) {
+      // Never show leftover shop data to a guest without asking first.
+      if (hasShopData(storage.getSnapshot())) {
+        const erase = window.confirm(
+          "This browser has saved shop data. Starting as guest will erase it from this browser. Continue?",
+        );
+        if (!erase) {
+          setLocation("/", { replace: true });
+          return;
+        }
+        storage.clearAll();
+      }
+      startGuest();
+    }
+    setLocation("/billing", { replace: true });
+  }, [isLoaded, isSignedIn, setLocation]);
+
+  return null;
+}
+
+function OwnerShop() {
+  // Guest practice data must never be uploaded to a real account.
+  useState(() => {
+    if (isGuest()) endGuest();
+    return true;
+  });
+
   return (
-    <>
-      <Show when="signed-out">
-        <Redirect to="/" />
-      </Show>
-      <Show when="signed-in">
-        <CloudDataBoundary>
-          <WorkspaceRouter />
-        </CloudDataBoundary>
-      </Show>
-    </>
+    <CloudDataBoundary>
+      <WorkspaceRouter />
+    </CloudDataBoundary>
   );
+}
+
+function ProtectedApp() {
+  const { isLoaded, isSignedIn } = useAuth();
+
+  if (!isLoaded) return null;
+  if (isSignedIn) return <OwnerShop />;
+  if (isGuest()) return <WorkspaceRouter />;
+  return <Redirect to="/" />;
 }
 
 function ClerkProviderWithRoutes() {
@@ -224,6 +261,7 @@ function ClerkProviderWithRoutes() {
           <Route path="/" component={HomeRedirect} />
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
+          <Route path="/guest" component={StartGuest} />
           <Route component={ProtectedApp} />
         </Switch>
       </QueryClientProvider>
