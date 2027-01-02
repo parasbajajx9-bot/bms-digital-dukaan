@@ -1,17 +1,28 @@
-const CACHE_NAME = 'billing-v1';
-const ASSETS = [
-  './',
-  './index.html'
-];
+const CACHE_NAME = 'billing-v2';
 
-self.addEventListener('install', (e) => {
+self.addEventListener('install', () => self.skipWaiting());
+
+// Remove copies saved by the old version.
+self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
+// Always try the internet first. Use the saved page only when offline.
 self.addEventListener('fetch', (e) => {
+  if (e.request.mode !== 'navigate') return;
   e.respondWith(
-    caches.match(e.request).then((response) => response || fetch(e.request))
+    fetch(e.request)
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          e.waitUntil(caches.open(CACHE_NAME).then((c) => c.put('/index.html', copy)));
+        }
+        return response;
+      })
+      .catch(() => caches.match('/index.html').then((r) => r || Response.error()))
   );
 });
