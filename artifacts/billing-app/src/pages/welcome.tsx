@@ -78,6 +78,11 @@ export default function WelcomePage() {
                       I already have an account
                     </span>
                   </Link>
+                  <Link href="/guest">
+                    <span className="inline-flex cursor-pointer items-center rounded-xl border border-dashed border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-white">
+                      Continue as guest
+                    </span>
+                  </Link>
                 </>
               )}
             </div>
