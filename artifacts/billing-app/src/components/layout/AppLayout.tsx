@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useShopSettings } from "@/lib/useShopSettings";
 import { storage } from "@/lib/storage";
+import { endGuest, isGuest } from "@/lib/guest";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -42,7 +43,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     setSettingsOpen(false);
   };
 
+  const guest = isGuest();
+
   const handleSignOut = async () => {
+    if (guest) {
+      if (!window.confirm("Exit guest mode? Your guest data will be erased.")) return;
+      endGuest();
+      window.location.assign(import.meta.env.BASE_URL || "/");
+      return;
+    }
     storage.clearAll();
     await signOut({ redirectUrl: import.meta.env.BASE_URL || "/" });
   };
@@ -172,13 +181,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => void handleSignOut()}
-            title={sidebarCollapsed ? "Sign out" : undefined}
+            title={sidebarCollapsed ? (guest ? "Exit guest mode" : "Sign out") : undefined}
             className={`flex items-center gap-3 py-2.5 rounded-lg w-full text-slate-500 hover:bg-slate-100/80 hover:text-slate-700 transition-all duration-150
               ${sidebarCollapsed ? "md:justify-center md:px-0 px-3" : "px-3"}`}
           >
             <LogOut size={18} className="flex-shrink-0" />
             <span className={`text-sm whitespace-nowrap overflow-hidden transition-all duration-200 ${sidebarCollapsed ? "md:hidden" : ""}`}>
-              Sign out
+              {guest ? "Exit guest mode" : "Sign out"}
             </span>
           </button>
         </div>
@@ -197,6 +206,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <Store size={17} className="text-primary flex-shrink-0" />
           <p className="text-sm font-bold text-slate-800 truncate flex-1">BMS – Business Management System</p>
         </div>
+        {guest && (
+          <div className="flex-shrink-0 border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-900">
+            Guest mode: data is saved only in this browser and is erased when you exit or sign in.
+          </div>
+        )}
         <main className="flex-1 overflow-auto p-4 md:p-6">{children}</main>
       </div>
 
